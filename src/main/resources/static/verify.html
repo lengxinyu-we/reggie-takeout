@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>瑞吉外卖 · 登录注册功能验证</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: #f2f4f7; color: #1f2937; padding: 18px 26px 20px;
+        }
+        .head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+        .head h1 { font-size: 22px; font-weight: 700; color: #14532d; }
+        .head span { font-size: 13px; color: #6b7280; }
+        .grid { display: flex; gap: 16px; align-items: stretch; }
+        .card {
+            flex: 1; background: #fff; border: 1px solid #e5e7eb; border-radius: 9px;
+            padding: 14px 18px 16px; box-shadow: 0 1px 3px rgba(16, 24, 40, .06);
+        }
+        .card h2 { font-size: 16px; font-weight: 700; color: #111827; display: flex; align-items: center; gap: 7px; }
+        .tag { font-size: 10.5px; font-weight: 400; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 3px; padding: 0 5px; }
+        .api { font-family: Consolas, monospace; font-size: 12px; color: #6b7280; margin: 3px 0 6px; }
+        label { display: block; font-size: 12.5px; color: #4b5563; margin: 6px 0 3px; }
+        input {
+            width: 100%; height: 31px; padding: 0 9px; font-size: 13.5px;
+            border: 1px solid #d1d5db; border-radius: 5px; outline: none; color: #111827;
+        }
+        input:focus { border-color: #059669; box-shadow: 0 0 0 3px rgba(5, 150, 105, .12); }
+        .row { display: flex; gap: 6px; }
+        .row input { flex: 1; }
+        button {
+            height: 31px; padding: 0 15px; font-size: 13px; border: 0; border-radius: 5px;
+            background: #059669; color: #fff; cursor: pointer; white-space: nowrap;
+        }
+        button:hover { background: #047857; }
+        button.ghost { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+        button.ghost:hover { background: #e5e7eb; }
+        .actions { margin-top: 10px; display: flex; gap: 6px; }
+        .out {
+            margin-top: 10px; background: #0f172a; border-radius: 7px; padding: 9px 11px;
+            font-family: Consolas, monospace; font-size: 12.4px; line-height: 1.55;
+            color: #e2e8f0; height: 196px; overflow: hidden; word-break: break-all;
+        }
+        .out div { margin-bottom: 2px; }
+        .ok { color: #4ade80; }
+        .err { color: #fca5a5; }
+        .dim { color: #94a3b8; }
+        .k { color: #7dd3fc; }
+        .js { color: #e2e8f0; max-height: 108px; overflow: hidden; }
+        .foot { margin-top: 12px; font-size: 11.5px; color: #9ca3af; }
+    </style>
+</head>
+<body>
+<div class="head">
+    <h1>瑞吉外卖 · 登录注册功能验证</h1>
+    <span>在浏览器中直接调用后端接口，验证注册与登录是否可用</span>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <h2>管理端员工登录 <span class="tag">POST /employee/login</span></h2>
+        <div class="api">请求体：{ username, password }　密码在数据库中为 MD5</div>
+
+        <label>用户名</label>
+        <input id="empName" value="admin" autocomplete="off">
+        <label>密码</label>
+        <input id="empPwd" value="123456" autocomplete="off">
+
+        <div class="actions">
+            <button onclick="empLogin()">登 录</button>
+            <button class="ghost" onclick="clearOut('empOut')">清空</button>
+        </div>
+        <div class="out" id="empOut"><span class="dim">点击「登录」后在此显示接口返回的 JSON 结果…</span></div>
+    </div>
+
+    <div class="card">
+        <h2>移动端用户登录 / 自动注册 <span class="tag">POST /user/sendMsg、/user/login</span></h2>
+        <div class="api">请求体：{ phone }、{ phone, code }　验证码同时打印在 IDEA 控制台</div>
+
+        <label>手机号</label>
+        <input id="phone" value="13900002222" autocomplete="off">
+        <label>短信验证码</label>
+        <div class="row">
+            <input id="code" placeholder="点击右侧按钮获取" autocomplete="off">
+            <button class="ghost" onclick="sendMsg()">获取验证码</button>
+        </div>
+
+        <div class="actions">
+            <button onclick="userLogin()">登 录</button>
+            <button class="ghost" onclick="clearOut('userOut')">清空</button>
+        </div>
+        <div class="out" id="userOut"><span class="dim">先获取验证码，再填入验证码登录；手机号不存在时会自动注册…</span></div>
+    </div>
+</div>
+
+<div class="foot">服务地址：http://localhost:8080　　页面路径：/verify.html　　仅用于课程作业功能验证</div>
+
+<script>
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    function clearOut(id) {
+        $(id).innerHTML = '<span class="dim">已清空，可重新验证…</span>';
+    }
+
+    function line(t) { return '<div>' + t + '</div>'; }
+
+    function render(id, url, body, r, verdict, ok) {
+        $(id).innerHTML = line('<span class="dim">POST ' + url + '　' + esc(JSON.stringify(body)) + '</span>')
+            + line('<span class="k">HTTP ' + r.status + '</span>　耗时 ' + r.ms + ' ms')
+            + line(ok ? '<span class="ok">' + verdict + '</span>' : '<span class="err">' + verdict + '</span>')
+            + '<div class="js">' + esc(JSON.stringify(r.json)) + '</div>';
+    }
+
+    async function post(url, body) {
+        const t0 = performance.now();
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        const ms = Math.round(performance.now() - t0);
+        return { status: res.status, ms, json: await res.json() };
+    }
+
+    async function empLogin() {
+        const username = $('empName').value, password = $('empPwd').value;
+        const body = { username, password };
+        try {
+            const r = await post('/employee/login', body);
+            const ok = r.json.code === 1;
+            render('empOut', 'http://localhost:8080/employee/login', body, r,
+                ok ? '✔ 登录成功（code = 1），员工 id 已存入 Session'
+                   : '✘ 登录失败：' + r.json.msg, ok);
+        } catch (e) {
+            $('empOut').innerHTML = line('<span class="err">请求异常：' + esc(e.message) + '</span>');
+        }
+    }
+
+    async function sendMsg() {
+        const phone = $('phone').value;
+        const body = { phone };
+        try {
+            const r = await post('/user/sendMsg', body);
+            const ok = r.json.code === 1;
+            render('userOut', 'http://localhost:8080/user/sendMsg', body, r,
+                ok ? '✔ 验证码已生成并存入 Session，控制台可查看' : '✘ ' + r.json.msg, ok);
+        } catch (e) {
+            $('userOut').innerHTML = line('<span class="err">请求异常：' + esc(e.message) + '</span>');
+        }
+    }
+
+    async function userLogin() {
+        const phone = $('phone').value, code = $('code').value;
+        const body = { phone, code };
+        try {
+            const r = await post('/user/login', body);
+            const ok = r.json.code === 1;
+            render('userOut', 'http://localhost:8080/user/login', body, r,
+                ok ? '✔ 验证码校验通过，登录成功，用户 id = ' + r.json.data.id + '（手机号不存在时自动注册）'
+                   : '✘ 登录失败：' + r.json.msg, ok);
+        } catch (e) {
+            $('userOut').innerHTML = line('<span class="err">请求异常：' + esc(e.message) + '</span>');
+        }
+    }
+</script>
+</body>
+</html>

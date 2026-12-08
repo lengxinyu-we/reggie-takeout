@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>瑞吉外卖 · 登录功能改进演示</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: #f4f6f3; color: #1f2937; height: 100vh; overflow: hidden;
+        }
+        header {
+            height: 56px; background: #fff; border-bottom: 1px solid #e6e8e4;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 26px;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .logo {
+            width: 30px; height: 30px; border-radius: 8px; background: #1f7a4d; color: #fff;
+            font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+        }
+        .brand b { font-size: 16px; color: #14532d; letter-spacing: .5px; }
+        header .right { font-size: 12.5px; color: #6b7280; }
+        main {
+            display: flex; gap: 20px; padding: 20px 26px 24px;
+            align-items: stretch;
+        }
+        .card {
+            flex: 1; background: #fff; border: 1px solid #e6e8e4; border-radius: 12px;
+            padding: 22px 26px 20px; box-shadow: 0 2px 8px rgba(16, 24, 40, .05);
+        }
+        .card h2 { font-size: 19px; color: #111827; }
+        .card .sub { font-size: 12.5px; color: #6b7280; margin: 5px 0 16px; }
+        label { display: block; font-size: 12.5px; color: #374151; margin: 13px 0 6px; }
+        input {
+            width: 100%; height: 40px; padding: 0 12px; font-size: 14px; color: #111827;
+            border: 1px solid #d5d9d3; border-radius: 7px; outline: none; background: #fff;
+        }
+        input:focus { border-color: #1f7a4d; box-shadow: 0 0 0 3px rgba(31, 122, 77, .12); }
+        .pwd { position: relative; }
+        .pwd input { padding-right: 54px; }
+        .pwd span {
+            position: absolute; right: 12px; top: 0; height: 40px; line-height: 40px;
+            font-size: 12.5px; color: #6b7280; cursor: pointer; user-select: none;
+        }
+        .tip { min-height: 18px; font-size: 12px; color: #b45309; margin-top: 6px; }
+        .row { display: flex; gap: 8px; }
+        .row input { flex: 1; }
+        button {
+            height: 40px; padding: 0 18px; font-size: 14px; border: 0; border-radius: 7px;
+            background: #1f7a4d; color: #fff; cursor: pointer; white-space: nowrap;
+        }
+        button:hover { background: #186240; }
+        button:disabled { background: #cbd5cf; color: #6b7280; cursor: default; }
+        .btn-main { width: 100%; margin-top: 16px; height: 44px; font-size: 15px; letter-spacing: 2px; }
+        .result {
+            min-height: 46px; margin-top: 12px; font-size: 12.5px; line-height: 1.5;
+            padding: 9px 11px; border-radius: 7px; background: #f7f8f6; color: #6b7280;
+            border: 1px dashed #dfe3dd;
+        }
+        .result.ok { background: #eefaf2; border: 1px solid #b7e4c7; color: #166534; }
+        .result.err { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+        .note { margin-top: 12px; font-size: 11.5px; color: #9ca3af; line-height: 1.6; }
+        .demo {
+            margin-top: 10px; background: #fdf6ec; border: 1px solid #f3ddbd; border-radius: 7px;
+            padding: 9px 11px; font-size: 12.5px; color: #92400e;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .demo b { font-family: Consolas, monospace; font-size: 17px; letter-spacing: 3px; color: #b45309; }
+        footer { position: fixed; bottom: 8px; left: 0; width: 100%; text-align: center; font-size: 11px; color: #b6bdb7; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="brand"><div class="logo">瑞</div><b>瑞吉外卖</b></div>
+    <div class="right">第二十次作业 · 登录功能改进（验证码 / 失败锁定 / 密码复杂性）</div>
+</header>
+
+<main>
+    <!-- 员工登录 -->
+    <section class="card">
+        <h2>员工登录</h2>
+        <p class="sub">请使用店铺分配的员工账号登录</p>
+
+        <label>账号</label>
+        <input id="username" value="admin" autocomplete="off">
+
+        <label>密码</label>
+        <div class="pwd">
+            <input id="password" type="password" value="123456" autocomplete="off">
+            <span onclick="togglePwd()">显示</span>
+        </div>
+        <div class="tip" id="pwdTip"></div>
+
+        <button class="btn-main" id="empBtn" onclick="empLogin()">登 录</button>
+        <div class="result" id="empResult">15 分钟内连续登录失败 5 次，账号将锁定 15 分钟</div>
+        <p class="note">密码 MD5 后与数据库比对；锁定期间即使密码正确也无法登录。</p>
+    </section>
+
+    <!-- 顾客端 -->
+    <section class="card">
+        <h2>顾客端验证码登录</h2>
+        <p class="sub">六位随机验证码，5 分钟内有效，手机号不存在时自动注册</p>
+
+        <label>手机号</label>
+        <input id="phone" value="13900005555" autocomplete="off">
+
+        <label>验证码</label>
+        <div class="row">
+            <input id="code" placeholder="6 位数字验证码" autocomplete="off" maxlength="6">
+            <button id="sendBtn" onclick="sendCode()">获取验证码</button>
+        </div>
+
+        <div class="demo">本地演示验证码 <b id="demoCode">------</b><span id="demoExtra"></span></div>
+
+        <button class="btn-main" id="userBtn" onclick="userLogin()">登 录</button>
+        <div class="result" id="userResult">同一会话 60 秒内只能获取一次，验证码使用后立即失效</div>
+        <p class="note">验证码由 SecureRandom 生成 0~999999 的整数，再用 %06d 补足六位。</p>
+    </section>
+</main>
+
+<footer>瑞吉外卖 · Spring Boot 4.1.2 + MyBatis-Plus + MySQL</footer>
+
+<script>
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    function setResult(id, text, type) {
+        const el = $(id);
+        el.textContent = text;
+        el.className = 'result' + (type ? ' ' + type : '');
+    }
+
+    function togglePwd() {
+        const input = $('password');
+        input.type = input.type === 'password' ? 'text' : 'password';
+        input.nextElementSibling.textContent = input.type === 'password' ? '显示' : '隐藏';
+    }
+
+    /* 密码复杂性：纯数字或纯英文都提示复杂性太低 */
+    function checkComplexity(pwd) {
+        if (!pwd) { return ''; }
+        const hasLetter = /[A-Za-z]/.test(pwd);
+        const hasDigit = /[0-9]/.test(pwd);
+        if (!hasLetter || !hasDigit) {
+            return '密码复杂性太低，请设置同时包含英文字母和数字的密码';
+        }
+        if (pwd.length < 8) { return '密码长度不能少于 8 位'; }
+        return '';
+    }
+
+    $('password').addEventListener('input', e => {
+        $('pwdTip').textContent = checkComplexity(e.target.value);
+    });
+
+    async function post(url, body) {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        return await res.json();
+    }
+
+    async function empLogin() {
+        const body = { username: $('username').value.trim(), password: $('password').value };
+        $('pwdTip').textContent = checkComplexity(body.password);
+        setResult('empResult', '正在登录…', '');
+        try {
+            const r = await post('/employee/login', body);
+            if (r.code === 1) {
+                setResult('empResult', '登录成功：' + r.data.name + '（员工 id=' + r.data.id + '），登录状态已写入 Session', 'ok');
+            } else {
+                setResult('empResult', r.msg, 'err');
+            }
+        } catch (e) {
+            setResult('empResult', '请求失败：' + e.message, 'err');
+        }
+    }
+
+    let timer = null;
+    function countdown(seconds) {
+        const btn = $('sendBtn');
+        let left = seconds;
+        btn.disabled = true;
+        btn.textContent = left + ' 秒后重试';
+        clearInterval(timer);
+        timer = setInterval(() => {
+            left--;
+            if (left <= 0) {
+                clearInterval(timer);
+                btn.disabled = false;
+                btn.textContent = '获取验证码';
+            } else {
+                btn.textContent = left + ' 秒后重试';
+            }
+        }, 1000);
+    }
+
+    async function sendCode() {
+        const phone = $('phone').value.trim();
+        if (!/^1\d{10}$/.test(phone)) {
+            setResult('userResult', '请输入正确的手机号', 'err');
+            return;
+        }
+        setResult('userResult', '正在发送…', '');
+        try {
+            const r = await post('/user/sendMsg', { phone });
+            if (r.code === 1) {
+                $('demoCode').textContent = r.data;
+                $('demoExtra').textContent = '（' + r.map.expireIn + ' 秒内有效）';
+                setResult('userResult', '验证码已生成并绑定当前会话，输入后即可登录', 'ok');
+                countdown(60);
+            } else {
+                setResult('userResult', r.msg, 'err');
+                if (r.map && r.map.retryAfter) { countdown(r.map.retryAfter); }
+            }
+        } catch (e) {
+            setResult('userResult', '请求失败：' + e.message, 'err');
+        }
+    }
+
+    async function userLogin() {
+        const body = { phone: $('phone').value.trim(), code: $('code').value.trim() };
+        setResult('userResult', '正在登录…', '');
+        try {
+            const r = await post('/user/login', body);
+            if (r.code === 1) {
+                setResult('userResult', '登录成功：' + r.data.name + '（用户 id=' + r.data.id + '），手机号已自动注册/登录', 'ok');
+            } else {
+                setResult('userResult', r.msg, 'err');
+            }
+        } catch (e) {
+            setResult('userResult', '请求失败：' + e.message, 'err');
+        }
+    }
+</script>
+</body>
+</html>
