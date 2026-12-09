@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>统一响应版登录接口</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+        background: #f4f6f8;
+        color: #1f2937;
+        padding: 18px 22px 14px;
+    }
+    .head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+    .head h1 { font-size: 21px; font-weight: 700; color: #14532d; letter-spacing: .5px; }
+    .head .api {
+        font-family: Consolas, monospace; font-size: 12.5px; color: #166534;
+        background: #e8f3ec; border: 1px solid #cfe6d8; border-radius: 4px;
+        padding: 3px 8px;
+    }
+    .head .hint { margin-left: auto; font-size: 12px; color: #6b7280; }
+
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card {
+        background: #fff; border: 1px solid #e3e8ee; border-radius: 8px;
+        padding: 14px 16px 15px; box-shadow: 0 1px 3px rgba(16,24,40,.05);
+        display: flex; flex-direction: column;
+    }
+    .card .top { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+    .card .no {
+        width: 20px; height: 20px; border-radius: 50%; background: #14532d; color: #fff;
+        font-size: 12px; line-height: 20px; text-align: center; flex: none;
+    }
+    .card h2 { font-size: 14.5px; font-weight: 600; }
+    .tag {
+        margin-left: auto; font-family: Consolas, monospace; font-size: 11.5px;
+        padding: 2px 7px; border-radius: 3px; background: #f1f5f9; color: #475569;
+        border: 1px solid #e2e8f0;
+    }
+    .req {
+        font-family: Consolas, monospace; font-size: 12px; color: #334155;
+        background: #f7f9fb; border: 1px solid #e8edf2; border-radius: 5px;
+        padding: 8px 9px; line-height: 1.5; white-space: pre-wrap; word-break: break-all;
+        min-height: 52px;
+    }
+    .btn {
+        margin-top: 9px; height: 33px; border: none; border-radius: 5px;
+        background: #166534; color: #fff; font-size: 13px; cursor: pointer;
+        font-family: inherit; letter-spacing: .5px;
+    }
+    .btn:hover { background: #14532d; }
+    .btn:disabled { background: #9ca3af; cursor: default; }
+
+    .res {
+        margin-top: 10px; border: 1px solid #e8edf2; border-radius: 5px;
+        padding: 9px 10px 10px; background: #fcfdfe; flex: 1;
+        min-height: 168px;
+    }
+    .res .line { display: flex; align-items: baseline; gap: 7px; }
+    .res .code {
+        font-family: Consolas, monospace; font-size: 30px; font-weight: 700;
+        line-height: 1.05; color: #94a3b8;
+    }
+    .res .code.ok { color: #15803d; }
+    .res .code.bad { color: #b91c1c; }
+    .res .msg { margin-top: 3px; font-size: 12.5px; color: #374151; line-height: 1.35; }
+    .res .meta { margin-left: auto; font-size: 11px; color: #94a3b8; font-family: Consolas, monospace; }
+    .res .json {
+        margin-top: 6px; font-family: Consolas, monospace; font-size: 10.9px;
+        line-height: 1.48; color: #334155; white-space: pre-wrap; word-break: break-all;
+    }
+    .res .ph { font-size: 12px; color: #9ca3af; padding-top: 6px; }
+
+    .foot {
+        margin-top: 12px; display: flex; gap: 18px; font-size: 11.5px; color: #6b7280;
+    }
+    .foot b { color: #14532d; }
+</style>
+</head>
+<body>
+<div class="head">
+    <h1>统一响应版登录接口</h1>
+    <span class="api">POST /employee/login</span>
+    <span class="hint">响应体统一为 code / msg / data，状态码由 ResultCode 枚举给出</span>
+</div>
+
+<div class="cards">
+    <section class="card" data-case="ok">
+        <div class="top"><span class="no">1</span><h2>正确账号</h2><span class="tag">期望 200</span></div>
+        <pre class="req">{"username": "admin",
+ "password": "123456"}</pre>
+        <button class="btn">发送请求</button>
+        <div class="res"><div class="ph">尚未请求</div></div>
+    </section>
+
+    <section class="card" data-case="wrong">
+        <div class="top"><span class="no">2</span><h2>密码错误</h2><span class="tag">期望 401</span></div>
+        <pre class="req">{"username": "admin",
+ "password": "000000"}</pre>
+        <button class="btn">发送请求</button>
+        <div class="res"><div class="ph">尚未请求</div></div>
+    </section>
+
+    <section class="card" data-case="empty">
+        <div class="top"><span class="no">3</span><h2>用户名为空</h2><span class="tag">期望 400</span></div>
+        <pre class="req">{"username": "",
+ "password": "123456"}</pre>
+        <button class="btn">发送请求</button>
+        <div class="res"><div class="ph">尚未请求</div></div>
+    </section>
+</div>
+
+<div class="foot">
+    <span>参数为空：Controller 抛 <b>BusinessException</b> → <b>GlobalExceptionHandler</b> 返回 400</span>
+    <span>密码错误：直接返回 <b>Result.error(UNAUTHORIZED)</b></span>
+</div>
+
+<script>
+    const bodies = {
+        ok:    { username: 'admin',  password: '123456' },
+        wrong: { username: 'admin',  password: '000000' },
+        empty: { username: '',       password: '123456' }
+    };
+
+    function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function render(card, httpStatus, json, ms) {
+        const box = card.querySelector('.res');
+        const ok = json.code === 200;
+        const cls = ok ? 'ok' : 'bad';
+        const body = '{\n' +
+            '  "code": ' + json.code + ',\n' +
+            '  "msg": "' + escapeHtml(json.msg || '') + '",\n' +
+            '  "data": ' + (json.data === null || json.data === undefined ? 'null'
+                            : escapeHtml(JSON.stringify(json.data))) + '\n}';
+        box.innerHTML =
+            '<div class="line">' +
+              '<span class="code ' + cls + '">' + json.code + '</span>' +
+              '<span class="meta">HTTP ' + httpStatus + ' · ' + Math.round(ms) + ' ms</span>' +
+            '</div>' +
+            '<div class="msg">' + escapeHtml(json.msg || '') + '</div>' +
+            '<pre class="json">' + body + '</pre>';
+    }
+
+    async function send(card) {
+        const btn = card.querySelector('.btn');
+        btn.disabled = true;
+        const body = bodies[card.dataset.case];
+        const t0 = performance.now();
+        try {
+            const resp = await fetch('/employee/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const text = await resp.text();
+            let json;
+            try { json = JSON.parse(text); } catch (e) { json = { code: resp.status, msg: text }; }
+            render(card, resp.status, json, performance.now() - t0);
+        } catch (e) {
+            card.querySelector('.res').innerHTML =
+                '<div class="line"><span class="code bad">ERR</span><span class="msg">' + escapeHtml(e.message) + '</span></div>';
+        }
+        btn.disabled = false;
+    }
+
+    document.querySelectorAll('.card').forEach(function (card) {
+        card.querySelector('.btn').addEventListener('click', function () { send(card); });
+    });
+
+    // 带 ?auto=1 时依次发送三个请求，便于截图
+    if (location.search.indexOf('auto=1') >= 0) {
+        const cards = Array.from(document.querySelectorAll('.card'));
+        (async function () {
+            for (const c of cards) {
+                await send(c);
+                await new Promise(function (r) { setTimeout(r, 350); });
+            }
+        })();
+    }
+</script>
+</body>
+</html>

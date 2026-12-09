@@ -3,6 +3,8 @@ package com.itheima.reggie.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -13,6 +15,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("employee")
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class Employee implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -24,7 +27,8 @@ public class Employee implements Serializable {
 
     private String username;        // 用户名
 
-    private String password;        // 密码（MD5 加密后存储）
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String password;        // 密码（MD5 加密后存储）：只接收前端提交，不随 JSON 响应返回
 
     private String phone;           // 手机号
 

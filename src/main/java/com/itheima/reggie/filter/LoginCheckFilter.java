@@ -43,7 +43,8 @@ public class LoginCheckFilter implements Filter {
                 "/user/sendMsg",
                 "/user/login",
                 "/verify.html",         // 浏览器功能验证页面（静态资源）
-                "/login-demo.html"      // 登录功能改进演示页面（静态资源）
+                "/login-demo.html",     // 登录功能改进演示页面（静态资源）
+                "/api-demo.html"        // 统一响应版本接口演示页面（静态资源）
         };
 
         // 2、判断本次请求是否需要处理
@@ -74,9 +75,10 @@ public class LoginCheckFilter implements Filter {
             return;
         }
 
-        // 5、如果未登录则返回未登录结果，通过输出流的方式向客户端页面响应数据
+        // 5、如果未登录则返回未登录结果，与统一响应结构保持一致（code 401）
         log.info("用户未登录，拦截请求：{}", requestURI);
-        response.getWriter().write("{\"code\":0,\"msg\":\"NOTLOGIN\"}");
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"code\":401,\"msg\":\"NOTLOGIN\",\"data\":null}");
     }
 
     /**
