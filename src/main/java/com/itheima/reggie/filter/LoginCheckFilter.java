@@ -44,7 +44,8 @@ public class LoginCheckFilter implements Filter {
                 "/user/login",
                 "/verify.html",         // 浏览器功能验证页面（静态资源）
                 "/login-demo.html",     // 登录功能改进演示页面（静态资源）
-                "/api-demo.html"        // 统一响应版本接口演示页面（静态资源）
+                "/api-demo.html",        // 统一响应版本接口演示页面（静态资源）
+                "/getbyid-demo.html"    // 按编号查账号接口演示页面（静态资源）
         };
 
         // 2、判断本次请求是否需要处理

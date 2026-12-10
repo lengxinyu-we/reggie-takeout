@@ -8,7 +8,7 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: ${DB_URL:jdbc:mysql://localhost:3306/reggie?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true}
     username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:}
+    password: ${DB_PASSWORD:root}
 
 mybatis-plus:
   configuration:
@@ -21,6 +21,12 @@ mybatis-plus:
       id-type: auto
 
 logging:
+  # 控制台按 UTF-8 输出，否则 IDEA 里中文日志会变成问号
+  charset:
+    console: UTF-8
+  # 紧凑格式：时间 + 级别 + 类名 + 内容，一行放得下
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level %-22logger{0} : %msg%n"
   level:
     # 只保留本项目自己的日志，屏蔽 Spring 启动时的 INFO 输出
     root: warn
