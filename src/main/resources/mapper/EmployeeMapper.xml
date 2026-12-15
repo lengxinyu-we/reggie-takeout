@@ -10,4 +10,18 @@
         where id = #{id}
     </select>
 
+    <!-- 条件可有可无：<where> 自动去掉多余的 and，<if> 只拼传进来的条件 -->
+    <select id="list" resultType="com.itheima.reggie.entity.Employee">
+        select * from employee
+        <where>
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%')
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+        order by id
+    </select>
+
 </mapper>

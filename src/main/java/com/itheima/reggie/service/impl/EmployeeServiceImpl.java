@@ -7,6 +7,7 @@ import com.itheima.reggie.service.EmployeeService;
 import org.springframework.stereotype.Service;
 
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * 员工 Service 实现类
@@ -20,5 +21,13 @@ public class EmployeeServiceImpl extends ServiceImpl<EmployeeMapper, Employee> i
     @Override
     public Employee getById(Serializable id) {
         return baseMapper.getById((Long) id);
+    }
+
+    /**
+     * 按条件查列表：走 Mapper 里手写的动态 SQL（EmployeeMapper.xml 中的 list）
+     */
+    @Override
+    public List<Employee> listByCondition(String name, Integer status) {
+        return baseMapper.list(name, status);
     }
 }

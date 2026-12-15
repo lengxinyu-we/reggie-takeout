@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>按条件查员工列表</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+        background: #f4f6f8;
+        color: #1f2937;
+        padding: 18px 22px 14px;
+    }
+    .head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+    .head h1 { font-size: 21px; font-weight: 700; color: #14532d; letter-spacing: .5px; }
+    .head .api {
+        font-family: Consolas, monospace; font-size: 12.5px; color: #166534;
+        background: #e8f3ec; border: 1px solid #cfe6d8; border-radius: 4px;
+        padding: 3px 8px;
+    }
+    .head .hint { margin-left: auto; font-size: 12px; color: #6b7280; }
+
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card {
+        background: #fff; border: 1px solid #e3e8ee; border-radius: 8px;
+        padding: 13px 14px 14px; box-shadow: 0 1px 3px rgba(16,24,40,.05);
+        display: flex; flex-direction: column;
+    }
+    .card .top { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; }
+    .card .no {
+        width: 20px; height: 20px; border-radius: 50%; background: #14532d; color: #fff;
+        font-size: 12px; line-height: 20px; text-align: center; flex: none;
+    }
+    .card h2 { font-size: 14px; font-weight: 600; }
+    .tag {
+        margin-left: auto; font-family: Consolas, monospace; font-size: 10.5px;
+        padding: 2px 6px; border-radius: 3px; background: #f1f5f9; color: #475569;
+        border: 1px solid #e2e8f0; white-space: nowrap;
+    }
+    .req {
+        font-family: Consolas, monospace; font-size: 11px; color: #334155;
+        background: #f7f9fb; border: 1px solid #e8edf2; border-radius: 5px;
+        padding: 8px 9px; line-height: 1.55; white-space: pre-wrap; word-break: break-all;
+        height: 72px; overflow: hidden;
+    }
+    .req .m { color: #166534; font-weight: 700; }
+    .req .note { color: #94a3b8; }
+    .btn {
+        margin-top: 9px; height: 33px; border: none; border-radius: 5px;
+        background: #166534; color: #fff; font-size: 13px; cursor: pointer;
+        font-family: inherit; letter-spacing: .5px;
+    }
+    .btn:hover { background: #14532d; }
+    .btn:disabled { background: #9ca3af; cursor: default; }
+
+    .res {
+        margin-top: 10px; border: 1px solid #e8edf2; border-radius: 5px;
+        padding: 9px 10px 10px; background: #fcfdfe; flex: 1;
+        min-height: 196px;
+    }
+    .res .line { display: flex; align-items: baseline; gap: 7px; }
+    .res .code {
+        font-family: Consolas, monospace; font-size: 28px; font-weight: 700;
+        line-height: 1.05; color: #94a3b8;
+    }
+    .res .code.ok { color: #15803d; }
+    .res .code.bad { color: #b91c1c; }
+    .res .meta { margin-left: auto; font-size: 11px; color: #94a3b8; font-family: Consolas, monospace; }
+    .res .msg { margin-top: 4px; font-size: 12px; color: #374151; }
+    .res .cnt {
+        margin-top: 8px; font-size: 12px; color: #14532d; font-weight: 600;
+    }
+    .res .row {
+        display: flex; align-items: center; gap: 6px; font-size: 11.5px;
+        padding: 4px 0; border-bottom: 1px dotted #e8edf2;
+    }
+    .res .row:last-child { border-bottom: none; }
+    .res .row .id { font-family: Consolas, monospace; color: #94a3b8; width: 16px; flex: none; }
+    .res .row .nm { font-weight: 600; color: #1f2937; }
+    .res .row .st { margin-left: auto; font-size: 10.5px; border-radius: 3px; padding: 1px 6px; }
+    .res .row .on { background: #dcfce7; color: #166534; }
+    .res .row .off { background: #fee2e2; color: #b91c1c; }
+    .res .ph { font-size: 12px; color: #9ca3af; padding-top: 6px; }
+
+    .foot {
+        margin-top: 12px; display: flex; gap: 18px; font-size: 11.5px; color: #6b7280;
+    }
+    .foot b { color: #14532d; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<div class="head">
+    <h1>按条件查员工列表</h1>
+    <span class="api">GET /admin/employees?name=&amp;status=</span>
+    <span class="hint">传了就筛，不传就全查；四个参数组合都要对</span>
+</div>
+
+<div class="cards">
+    <section class="card" data-case="all">
+        <div class="top"><span class="no">1</span><h2>都不传</h2><span class="tag">查全部</span></div>
+        <pre class="req"><span class="m">GET</span> /admin/employees
+<span class="note">name、status 都不带</span></pre>
+        <button class="btn">发送请求</button>
+        <div class="res"><div class="ph">尚未请求</div></div>
+    </section>
+
+    <section class="card" data-case="name">
+        <div class="top"><span class="no">2</span><h2>只传 name</h2><span class="tag">模糊匹配</span></div>
+        <pre class="req"><span class="m">GET</span> /admin/employees?name=张
+<span class="note">姓名含“张”</span></pre>
+        <button class="btn">发送请求</button>
+        <div class="res"><div class="ph">尚未请求</div></div>
+    </section>
+
+    <section class="card" data-case="status">
+        <div class="top"><span class="no">3</span><h2>只传 status</h2><span class="tag">等值</span></div>
+        <pre class="req"><span class="m">GET</span> /admin/employees?status=1
+<span class="note">只看启用的</span></pre>
+        <button class="btn">发送请求</button>
+        <div class="res"><div class="ph">尚未请求</div></div>
+    </section>
+
+    <section class="card" data-case="both">
+        <div class="top"><span class="no">4</span><h2>都传</h2><span class="tag">两个条件</span></div>
+        <pre class="req"><span class="m">GET</span> /admin/employees?name=李&amp;status=0
+<span class="note">姓名含“李”且已禁用</span></pre>
+        <button class="btn">发送请求</button>
+        <div class="res"><div class="ph">尚未请求</div></div>
+    </section>
+</div>
+
+<div class="foot">
+    <span>SQL：<b>&lt;where&gt; + &lt;if&gt; 动态拼接</b>（EmployeeMapper.xml 的 list）</span>
+    <span>不传参数 <b>required = false</b>，null 不进条件，不会报错</span>
+</div>
+
+<script>
+    function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function render(card, httpStatus, json, ms) {
+        const box = card.querySelector('.res');
+        const ok = json.code === 200;
+        let html =
+            '<div class="line">' +
+              '<span class="code ' + (ok ? 'ok' : 'bad') + '">' + json.code + '</span>' +
+              '<span class="meta">HTTP ' + httpStatus + ' · ' + Math.round(ms) + ' ms</span>' +
+            '</div>' +
+            '<div class="msg">' + escapeHtml(json.msg || '') + '</div>';
+        if (ok && Array.isArray(json.data)) {
+            html += '<div class="cnt">共 ' + json.data.length + ' 条</div>';
+            json.data.forEach(function (e) {
+                const on = e.status === 1;
+                html += '<div class="row"><span class="id">' + e.id + '</span>' +
+                    '<span class="nm">' + escapeHtml(e.name) + '</span>' +
+                    '<span class="st ' + (on ? 'on' : 'off') + '">' + (on ? '启用' : '禁用') + '</span></div>';
+            });
+        }
+        box.innerHTML = html;
+    }
+
+    async function getJson(url) {
+        const t0 = performance.now();
+        const resp = await fetch(url);
+        const text = await resp.text();
+        let json;
+        try { json = JSON.parse(text); } catch (e) { json = { code: resp.status, msg: text }; }
+        return { status: resp.status, json: json, ms: performance.now() - t0 };
+    }
+
+    async function send(card) {
+        const btn = card.querySelector('.btn');
+        btn.disabled = true;
+        try {
+            const c = card.dataset.case;
+            let url = '/admin/employees';
+            if (c === 'name') url += '?name=' + encodeURIComponent('张');
+            if (c === 'status') url += '?status=1';
+            if (c === 'both') url += '?name=' + encodeURIComponent('李') + '&status=0';
+            const r = await getJson(url);
+            render(card, r.status, r.json, r.ms);
+        } catch (e) {
+            card.querySelector('.res').innerHTML =
+                '<div class="line"><span class="code bad">ERR</span>' +
+                '<span class="msg">' + escapeHtml(e.message) + '</span></div>';
+        }
+        btn.disabled = false;
+    }
+
+    document.querySelectorAll('.card').forEach(function (card) {
+        card.querySelector('.btn').addEventListener('click', function () { send(card); });
+    });
+
+    // 带 ?auto=1：先登录，再依次发四个请求，便于截图
+    if (location.search.indexOf('auto=1') >= 0) {
+        (async function () {
+            await fetch('/employee/login', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: 'admin', password: '123456' })
+            });
+            const cards = Array.from(document.querySelectorAll('.card'));
+            for (const c of cards) {
+                await send(c);
+                await new Promise(function (r) { setTimeout(r, 260); });
+            }
+        })();
+    }
+</script>
+</body>
+</html>
