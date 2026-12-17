@@ -24,4 +24,10 @@ public interface EmployeeMapper extends BaseMapper<Employee> {
      * SQL 用动态标签写在 EmployeeMapper.xml 里
      */
     List<Employee> list(@Param("name") String name, @Param("status") Integer status);
+
+    /**
+     * 批量停用：把 ids 里的员工 status 置为 0，返回受影响的行数
+     * in 里面用 foreach 拼占位符，SQL 写在 EmployeeMapper.xml 里
+     */
+    int disableByIds(@Param("ids") List<Long> ids);
 }

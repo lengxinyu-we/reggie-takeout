@@ -30,4 +30,12 @@ public class EmployeeServiceImpl extends ServiceImpl<EmployeeMapper, Employee> i
     public List<Employee> listByCondition(String name, Integer status) {
         return baseMapper.list(name, status);
     }
+
+    /**
+     * 批量停用：走 Mapper 里手写的 foreach update（EmployeeMapper.xml 中的 disableByIds）
+     */
+    @Override
+    public int disableByIds(List<Long> ids) {
+        return baseMapper.disableByIds(ids);
+    }
 }

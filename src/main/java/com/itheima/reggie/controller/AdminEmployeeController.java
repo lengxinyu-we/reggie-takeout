@@ -1,11 +1,15 @@
 package com.itheima.reggie.controller;
 
 import com.itheima.reggie.common.Result;
+import com.itheima.reggie.common.ResultCode;
+import com.itheima.reggie.common.exception.BusinessException;
 import com.itheima.reggie.entity.Employee;
 import com.itheima.reggie.service.EmployeeService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -48,5 +52,18 @@ public class AdminEmployeeController {
             @RequestParam(required = false) Integer status) {
         log.info("按条件查询员工列表：name={}, status={}", name, status);
         return Result.success(employeeService.listByCondition(name, status));
+    }
+
+    /**
+     * 批量停用：请求体是 id 数组，如 [3, 4]，返回实际停用的行数
+     * 空数组直接抛业务异常返回 400，避免拼出 where id in () 的非法 SQL
+     */
+    @PutMapping("/employees/disable")
+    public Result<Integer> disable(@RequestBody List<Long> ids) {
+        log.info("批量停用员工：ids={}", ids);
+        if (ids == null || ids.isEmpty()) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "id 数组不能为空");
+        }
+        return Result.success(employeeService.disableByIds(ids));
     }
 }
